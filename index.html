@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ホールケーキの号数診断ツール｜人数・シーン・種類からぴったりのサイズを提案</title>
+<meta name="description" content="誕生日・クリスマス・記念日のホールケーキ選びで迷ったら。大人と子どもの人数、食べるシーン、ケーキの種類を選ぶだけで、ぴったりの号数（サイズ）がわかります。号数から人数・切り分け数・冷蔵庫に入るかも調べられます。登録不要・無料。">
+<link rel="canonical" href="https://mini-tools-lab.github.io/cake-size/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="ホールケーキの号数診断ツール">
+<meta property="og:title" content="ホールケーキの号数診断ツール｜人数・シーン・種類からぴったりのサイズを提案">
+<meta property="og:description" content="何人で食べるなら何号？大人と子どもの人数、食べるシーン、ケーキの種類から、ホールケーキのぴったりの号数を診断できます。登録不要・無料。">
+<meta property="og:url" content="https://mini-tools-lab.github.io/cake-size/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ホールケーキの号数診断ツール">
+<meta name="twitter:description" content="何人で食べるなら何号？人数・シーン・ケーキの種類から、ぴったりの号数を診断できます。">
+<style>
+:root{
+--bg:#fdf6f7; --surface:#ffffff; --surface2:#fbeef0; --text:#2e1f22; --muted:#7a5b60; --line:#f0d9dd;
+--primary:#be185d; --primary-dark:#9d174d; --primary-soft:#fce7f3; --accent:#dc2626; --accent-soft:#fdecec;
+--ok:#15803d; --radius:18px; --shadow:0 4px 24px rgba(150,30,70,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#1d1215; --surface:#281a1e; --surface2:#332227; --text:#f6e8ea; --muted:#c4a3a9; --line:#4a3036; --primary:#f472b6; --primary-dark:#f472b6; --primary-soft:#3d1f2b; --accent:#f87171; --accent-soft:#3d1f1a; --shadow:0 4px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+button,input,select{font:inherit;min-height:44px}
+h1,h2{font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-weight:700;line-height:1.3;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+.hero{padding:8px 2px 18px}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:.02em}
+.hero h1 span{color:var(--primary)}
+.hero p{color:var(--muted);margin:8px 0 0;font-size:15px;max-width:640px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.field{margin-bottom:14px}
+.field label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+select,input{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text);width:100%}
+select:focus,input:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+th{background:var(--surface2)}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+.res{margin-top:6px;border-top:1px dashed var(--line);padding-top:10px}
+.res dl{margin:0}
+.res .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:14px}
+.res dt{color:var(--muted)}
+.res dd{margin:0;font-weight:700}
+.res .row.big{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.res .row.big dt{color:var(--text);font-weight:700;font-size:15px}
+.res .row.big dd{font-size:24px;font-weight:900;color:var(--primary)}
+.result{margin-top:16px;background:var(--primary);color:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);text-align:center}
+@media(prefers-color-scheme:dark){.result{background:#7c2d4e}}
+.result .r-label{font-size:14px;font-weight:700;opacity:.95}
+.result .r-amount{font-size:34px;font-weight:900;line-height:1.3;margin:4px 0}
+.result .r-note{margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-size:14px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--primary);color:var(--primary);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--surface)}
+.chip.dim{border-color:var(--line);color:var(--muted);font-weight:400}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.stack{margin-top:16px}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+footer a{color:var(--primary);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>ホールケーキ<span>号数診断</span>ツール</h1>
+<p>「何人で食べるなら、何号のケーキ？」に、大人と子どもの人数、食べるシーン、ケーキの種類から答えます。号数から人数・切り分け数・冷蔵庫に入るかどうかも調べられます。</p>
+</header>
+
+<section class="card" aria-labelledby="diag-h">
+<h2 id="diag-h"><span class="num">1</span>人数から選ぶ</h2>
+<p class="hint">ケーキを食べる人の人数と、食べる場面・ケーキの種類を選んでください。子どもは小学生以下を想定し、1人あたり大人の半分量として計算しています。詳しくは<a href="guide.html">解説ページ</a>へ。</p>
+<div class="field">
+<label for="adults">大人の人数（人）</label>
+<input id="adults" type="number" inputmode="numeric" min="0" max="30" step="1" value="4">
+</div>
+<div class="field">
+<label for="children">子どもの人数（人・小学生以下が目安）</label>
+<input id="children" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+</div>
+<div class="field">
+<label for="scene">食べるシーン</label>
+<select id="scene">
+<option value="dessert">食後のデザート（ごちそうのあと）</option>
+<option value="party" selected>パーティー・持ち寄り（ケーキが主役のひとつ）</option>
+<option value="teatime">ティータイムの主役（ケーキがメイン）</option>
+</select>
+</div>
+<div class="field">
+<label for="type">ケーキの種類</label>
+<select id="type">
+<option value="sponge" selected>スポンジケーキ・ショートケーキ（ふつう）</option>
+<option value="rich">タルト・チーズケーキ・ガトーショコラ（濃厚・ずっしり）</option>
+<option value="chiffon">シフォンケーキ（軽い・ふわふわ）</option>
+</select>
+</div>
+</section>
+
+<div class="result" id="result" aria-live="polite">
+<div class="r-label">おすすめの号数</div>
+<div class="r-amount" id="verdict">5号（直径約15cm）</div>
+<div class="r-note" id="verdict-note">大人4人・パーティーの場合の目安です。4〜6人分で、6〜8等分に切り分けるとちょうどよく分けられます。</div>
+</div>
+
+<section class="card stack" aria-labelledby="detail-h">
+<h2 id="detail-h"><span class="num">2</span>診断の内訳</h2>
+<p class="hint">おすすめの号数が、どう決まったかの内訳です。</p>
+<div class="res" aria-live="polite">
+<dl>
+<div class="row big"><dt>おすすめの号数</dt><dd id="mainSize">5号</dd></div>
+<div class="row"><dt>実効人数（大人＋子ども×0.5）</dt><dd id="effPeople">4人分</dd></div>
+<div class="row"><dt>シーンの調整</dt><dd id="sceneAdj">±0人分</dd></div>
+<div class="row"><dt>ケーキの種類の調整</dt><dd id="typeAdj">±0人分</dd></div>
+<div class="row"><dt>調整後の人数</dt><dd id="adjPeople">4人分</dd></div>
+<div class="row"><dt>直径の目安</dt><dd id="diameter">約15cm</dd></div>
+<div class="row"><dt>切り分け数の目安</dt><dd id="cuts">6〜8等分</dd></div>
+</dl>
+</div>
+<p class="note" id="detail-note">5号は「一般的な4〜5人家族にちょうどいい」とされる、いちばん人気のサイズです。1サイズ上・下とのちがいは下の比較で確かめられます。</p>
+<h2 style="margin-top:16px">1サイズ上・下との比較</h2>
+<p class="hint">おすすめの号数の前後1サイズです。食べきれるか不安なときは小さめ、余っても翌日に食べるなら大きめが安心です。</p>
+<div class="chips" id="compare" aria-live="polite"><span class="chip dim">4号（約12cm・2〜4人分）</span><span class="chip">5号（約15cm・4〜6人分）</span><span class="chip dim">6号（約18cm・6〜8人分）</span></div>
+</section>
+
+<div class="grid stack">
+<section class="card" aria-labelledby="check-h">
+<h2 id="check-h">号数から調べる</h2>
+<p class="hint">お店で見かけた号数を選ぶと、直径・何人分か・切り分け数と、箱の目安サイズ・冷蔵庫に入るかどうかの目安がわかります。</p>
+<div class="field">
+<label for="sizePick">号数</label>
+<select id="sizePick">
+<option value="3">3号</option>
+<option value="4">4号</option>
+<option value="5" selected>5号</option>
+<option value="6">6号</option>
+<option value="7">7号</option>
+<option value="8">8号</option>
+<option value="10">10号</option>
+</select>
+</div>
+<div class="res" aria-live="polite">
+<dl>
+<div class="row big"><dt>直径の目安</dt><dd id="pickDiameter">約15cm</dd></div>
+<div class="row"><dt>目安の人数</dt><dd id="pickPeople">4〜6人分</dd></div>
+<div class="row"><dt>切り分け数の目安</dt><dd id="pickCuts">6〜8等分</dd></div>
+<div class="row"><dt>箱の目安サイズ</dt><dd id="pickBox">約17cm四方</dd></div>
+<div class="row"><dt>冷蔵庫に入るか</dt><dd id="pickFridge">たいていの冷蔵庫の棚に入ります</dd></div>
+</dl>
+</div>
+<p class="note" id="check-note">箱の目安は、ケーキの直径に箱の余裕として2cmを足した一辺の長さです。冷蔵庫の棚の奥行き・幅・高さは機種でちがうため、大きなサイズほど受け取る前に測ってください。</p>
+</section>
+
+<section class="card" aria-labelledby="table-h">
+<h2 id="table-h">号数別の早見表</h2>
+<p class="hint">診断の土台になっている目安です。1号は約3cmで、号数×3が直径（cm）の目安になります。</p>
+<table>
+<tr><th>号数</th><th>直径</th><th>目安人数</th><th>切り分け</th></tr>
+<tr><td>3号</td><td>約9cm</td><td>1〜2人</td><td>2等分</td></tr>
+<tr><td>4号</td><td>約12cm</td><td>2〜4人</td><td>4等分</td></tr>
+<tr><td>5号</td><td>約15cm</td><td>4〜6人</td><td>6〜8等分</td></tr>
+<tr><td>6号</td><td>約18cm</td><td>6〜8人</td><td>8等分</td></tr>
+<tr><td>7号</td><td>約21cm</td><td>8〜10人</td><td>8〜10等分</td></tr>
+<tr><td>8号</td><td>約24cm</td><td>10〜12人</td><td>10〜12等分</td></tr>
+<tr><td>10号</td><td>約30cm</td><td>15〜20人</td><td>16〜20等分</td></tr>
+</table>
+<p class="note">※ お店によっては4.5号（約13.5cm・4〜5人分）のような半分の号数もあります。人数の目安はお店の表示で幅があるため、迷ったら1サイズ上が安心です。</p>
+</section>
+</div>
+
+<section class="card stack" aria-labelledby="about-h">
+<h2 id="about-h">このツールについて</h2>
+<p class="hint">ホールケーキの「号」は直径の目安で、1号が約3cmです。診断は、洋菓子店や解説記事でよく使われる目安人数（3号1〜2人・4号2〜4人・5号4〜6人・6号6〜8人・7号8〜10人・8号10〜12人・10号15〜20人）を土台に、子どもの人数を半分量、食後のデザートは1人分少なく・ティータイムの主役は1人分多く、濃厚なケーキは1人分少なく・軽いシフォンは1人分多く調整しています。あくまで目安です。お店の人数表示や、ケーキの高さ・クリームの量でも変わるため、最終的にはお店の表示も確かめてください。</p>
+<p class="hint">入力した内容はどこにも送信されません。ブラウザの中だけで計算しています。</p>
+<p class="hint"><a href="guide.html">解説ページ：ホールケーキの号数の選び方と失敗しないコツ</a>では、号数の仕組みやシーン別・種類別の選び方、切り分けのコツ、冷蔵庫の測り方をまとめています。</p>
+</section>
+
+<footer>
+<p>ホールケーキの号数診断ツール｜<a href="guide.html">解説ページ</a>｜号数・人数は目安です。お店の表示も確かめてください。</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+// === CALC LOGIC START ===
+// 号数ごとの基本データ。直径は「号数×約3cm」、目安人数と切り分け数は
+// 洋菓子店・解説記事でよく使われる表示の一致範囲。
+// cuts は [最小等分数, 最大等分数]。
+var SIZES = [
+  { size: 3,  diameter: 9,  minPeople: 1,  maxPeople: 2,  cuts: [2, 2] },
+  { size: 4,  diameter: 12, minPeople: 2,  maxPeople: 4,  cuts: [4, 4] },
+  { size: 5,  diameter: 15, minPeople: 4,  maxPeople: 6,  cuts: [6, 8] },
+  { size: 6,  diameter: 18, minPeople: 6,  maxPeople: 8,  cuts: [8, 8] },
+  { size: 7,  diameter: 21, minPeople: 8,  maxPeople: 10, cuts: [8, 10] },
+  { size: 8,  diameter: 24, minPeople: 10, maxPeople: 12, cuts: [10, 12] },
+  { size: 10, diameter: 30, minPeople: 15, maxPeople: 20, cuts: [16, 20] }
+];
+// 調整後の人数から推奨する号数を決める境目。人数の目安の範囲が重なる境目では
+// 1サイズ上を選ぶ（例：4人なら4号ではなく5号）。根拠は解説ページを参照。
+var BANDS = [
+  { max: 2,  size: 3 },
+  { max: 3,  size: 4 },
+  { max: 5,  size: 5 },
+  { max: 7,  size: 6 },
+  { max: 9,  size: 7 },
+  { max: 12, size: 8 },
+  { max: 20, size: 10 }
+];
+// シーンの調整（人分）。食後のデザートは1人分少なく、ティータイムの主役は1人分多く。
+var SCENE_ADJ = { dessert: -1, party: 0, teatime: 1 };
+// ケーキの種類の調整（人分）。濃厚・ずっしりは1人分少なく、軽いシフォンは1人分多く。
+var TYPE_ADJ = { sponge: 0, rich: -1, chiffon: 1 };
+var MAX_ADULTS = 30, MAX_CHILDREN = 20;
+
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function sizeByNumber(n){ for (var i = 0; i < SIZES.length; i++) if (SIZES[i].size === n) return SIZES[i]; return null; }
+function fmt(n){ return n.toLocaleString("ja-JP"); }
+function fmtPeople(n){
+  // 0.5刻みの人数を「4.5人分」のように表示する。
+  var s = (Math.round(n * 2) / 2).toString();
+  return s + "人分";
+}
+function fmtSigned(n){
+  if (n > 0) return "＋" + fmt(n) + "人分";
+  if (n < 0) return "−" + fmt(Math.abs(n)) + "人分";
+  return "±0人分";
+}
+function cutsLabel(cuts){
+  return cuts[0] === cuts[1] ? fmt(cuts[0]) + "等分" : fmt(cuts[0]) + "〜" + fmt(cuts[1]) + "等分";
+}
+
+// 人数から号数を診断する。大人・子どもの人数、シーン、ケーキの種類から推奨号数を返す。
+// 戻り値: { adults, children, effective, sceneAdj, typeAdj, adjusted,
+//   main, smaller, larger, twoCakes, notes[] }
+function diagnose(adults, children, sceneId, typeId){
+  adults = Math.floor(Number(adults));
+  if (!isFinite(adults)) adults = 4;
+  adults = clamp(adults, 0, MAX_ADULTS);
+  children = Math.floor(Number(children));
+  if (!isFinite(children)) children = 0;
+  children = clamp(children, 0, MAX_CHILDREN);
+  var sAdj = SCENE_ADJ[sceneId]; if (sAdj === undefined) sAdj = 0;
+  var tAdj = TYPE_ADJ[typeId]; if (tAdj === undefined) tAdj = 0;
+  // 子どもは小学生以下を想定し、大人の半分量として数える。
+  var effective = adults + children * 0.5;
+  if (effective < 1) effective = 1;
+  // シーンと種類の調整は合わせて−2〜＋2人分まで。
+  var totalAdj = clamp(sAdj + tAdj, -2, 2);
+  var adjusted = clamp(effective + totalAdj, 1, 40);
+  var mainSize = 10, twoCakes = false;
+  for (var i = 0; i < BANDS.length; i++){
+    if (adjusted <= BANDS[i].max) { mainSize = BANDS[i].size; break; }
+  }
+  if (adjusted > 20) { mainSize = 10; twoCakes = true; }
+  var main = sizeByNumber(mainSize);
+  var idx = SIZES.indexOf(main);
+  var smaller = idx > 0 ? SIZES[idx - 1] : null;
+  var larger = idx < SIZES.length - 1 ? SIZES[idx + 1] : null;
+  var notes = [];
+  if (twoCakes) notes.push("20人を超える場合は、10号を2台に分けると切り分けやすく、余った分は冷蔵庫にしまいやすくなります。");
+  if (mainSize === 3) notes.push("3号より小さいサイズをお探しの場合は、2号（約6cm）のプチケーキやカットケーキも選べます。");
+  if (sceneId === "dessert") notes.push("ごちそうのあとはお腹がいっぱいになりやすいため、1サイズ小さめでも足りることが多いです。");
+  if (sceneId === "teatime") notes.push("ケーキがメインのティータイムでは、1サイズ大きめにしておくと「もう少し食べたい」に応えられます。");
+  if (typeId === "rich") notes.push("タルトやチーズケーキは濃厚で満足感が高いため、1サイズ小さめでも十分なことが多いです。");
+  if (typeId === "chiffon") notes.push("シフォンケーキは軽くて食べやすいため、1サイズ大きめにしておくと安心です。");
+  if (children > 0) notes.push("子どもの分は大人の半分量として計算しています。よく食べるお子さまがいる場合は、1サイズ上も検討してください。");
+  return { adults: adults, children: children, effective: effective,
+    sceneAdj: sAdj, typeAdj: tAdj, adjusted: adjusted,
+    main: main, smaller: smaller, larger: larger, twoCakes: twoCakes, notes: notes };
+}
+// 号数から調べる。号数→直径・目安人数・切り分け数・箱の目安・冷蔵庫チェックを返す。
+// 戻り値: { valid, size, diameter, minPeople, maxPeople, cuts, boxSide, fridge, note }
+function lookup(sizeNumber){
+  var s = sizeByNumber(Number(sizeNumber));
+  if (!s) return { valid: false };
+  var boxSide = s.diameter + 2;
+  var fridge, note;
+  if (boxSide <= 25){
+    fridge = "たいていの冷蔵庫の棚に入ります";
+    note = "箱の目安は一辺約" + boxSide + "cmです。棚の奥行き・幅に余裕があるか、受け取る前にざっと確かめてください。";
+  } else if (boxSide <= 30){
+    fridge = "棚の奥行き・幅を測って確認してください";
+    note = "箱の目安は一辺約" + boxSide + "cmです。冷蔵庫の棚の奥行き・幅・高さを測って、箱が入るか確かめてください。";
+  } else {
+    fridge = "受け取る前に冷蔵庫を測ってください";
+    note = "箱の目安は一辺約" + boxSide + "cmと大きめです。冷蔵庫の棚の奥行き・幅・高さを測り、中を空けておくと安心です。";
+  }
+  return { valid: true, size: s.size, diameter: s.diameter,
+    minPeople: s.minPeople, maxPeople: s.maxPeople, cuts: s.cuts,
+    boxSide: boxSide, fridge: fridge, note: note };
+}
+// === CALC LOGIC END ===
+
+function val(id){ return document.getElementById(id).value; }
+function sizeChip(s, main){
+  var label = s.size + "号（約" + s.diameter + "cm・" + s.minPeople + "〜" + s.maxPeople + "人分）";
+  return main ? '<span class="chip">' + label + "</span>"
+              : '<span class="chip dim">' + label + "</span>";
+}
+function calc(){
+  var r = diagnose(val("adults"), val("children"), val("scene"), val("type"));
+  document.getElementById("verdict").textContent =
+    r.main.size + "号（直径約" + r.main.diameter + "cm）" + (r.twoCakes ? " ×2台" : "");
+  var sceneLabel = { dessert: "食後のデザート", party: "パーティー", teatime: "ティータイムの主役" }[val("scene")] || "パーティー";
+  var typeLabel = { sponge: "スポンジ・ショートケーキ", rich: "タルト・チーズ・ガトーショコラ", chiffon: "シフォンケーキ" }[val("type")] || "スポンジ・ショートケーキ";
+  var note = "大人" + r.adults + "人・子ども" + r.children + "人・" + sceneLabel + "・" + typeLabel + "の場合の目安です。" +
+    r.main.minPeople + "〜" + r.main.maxPeople + "人分で、" + cutsLabel(r.main.cuts) + "に切り分けるとちょうどよく分けられます。";
+  if (r.notes.length) note += " " + r.notes.join(" ");
+  document.getElementById("verdict-note").textContent = note;
+  document.getElementById("mainSize").textContent = r.main.size + "号";
+  document.getElementById("effPeople").textContent = fmtPeople(r.effective);
+  document.getElementById("sceneAdj").textContent = fmtSigned(r.sceneAdj);
+  document.getElementById("typeAdj").textContent = fmtSigned(r.typeAdj);
+  document.getElementById("adjPeople").textContent = fmtPeople(r.adjusted);
+  document.getElementById("diameter").textContent = "約" + r.main.diameter + "cm";
+  document.getElementById("cuts").textContent = cutsLabel(r.main.cuts);
+  var detailNote;
+  if (r.main.size === 5) detailNote = "5号は「一般的な4〜5人家族にちょうどいい」とされる、いちばん人気のサイズです。1サイズ上・下とのちがいは下の比較で確かめられます。";
+  else if (r.twoCakes) detailNote = "20人を超える大人数では、10号1台を細かく切り分けるより、10号を2台に分けるほうが切り分けやすく、取り分けもしやすくなります。";
+  else detailNote = r.main.size + "号は" + r.main.minPeople + "〜" + r.main.maxPeople + "人分の目安です。食べきれるか不安なときは1サイズ小さめ、余っても翌日に食べるなら1サイズ大きめが安心です。";
+  document.getElementById("detail-note").textContent = detailNote;
+  var chips = "";
+  chips += r.smaller ? sizeChip(r.smaller, false) : '<span class="chip dim">これより小さいサイズはありません</span>';
+  chips += sizeChip(r.main, true);
+  chips += r.larger ? sizeChip(r.larger, false) : (r.twoCakes ? '<span class="chip">10号を2台に分けるのがおすすめです</span>' : '<span class="chip dim">これより大きいサイズはありません</span>');
+  document.getElementById("compare").innerHTML = chips;
+  var b = lookup(val("sizePick"));
+  if (!b.valid){
+    document.getElementById("pickDiameter").textContent = "—";
+    document.getElementById("pickPeople").textContent = "—";
+    document.getElementById("pickCuts").textContent = "—";
+    document.getElementById("pickBox").textContent = "—";
+    document.getElementById("pickFridge").textContent = "—";
+    document.getElementById("check-note").textContent = "号数を正しく選んでください。";
+  } else {
+    document.getElementById("pickDiameter").textContent = "約" + b.diameter + "cm";
+    document.getElementById("pickPeople").textContent = b.minPeople + "〜" + b.maxPeople + "人分";
+    document.getElementById("pickCuts").textContent = cutsLabel(b.cuts);
+    document.getElementById("pickBox").textContent = "約" + b.boxSide + "cm四方";
+    document.getElementById("pickFridge").textContent = b.fridge;
+    document.getElementById("check-note").textContent = b.note;
+  }
+}
+["adults","children","scene","type","sizePick"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", calc);
+  document.getElementById(id).addEventListener("change", calc);
+});
+calc();
+</script>
+</body>
+</html>
